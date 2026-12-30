@@ -1,0 +1,24 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      from: {required: true}
+      to: {required: true}
+      sha: {required: true}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node render/render.mjs ${{ inputs.from }} ${{ inputs.to }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ inputs.from }}-${{ inputs.to }}
+          path: chunk-${{ inputs.from }}-${{ inputs.to }}.mp4

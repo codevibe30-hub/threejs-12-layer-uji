@@ -1,0 +1,5 @@
+node_modules/
+frames/
+chunk-*.mp4
+*.mp4
+stills/
