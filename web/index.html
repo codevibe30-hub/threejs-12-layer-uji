@@ -85,8 +85,12 @@ const P={
 const fogUniforms={uFogOn:{value:0},uFogColor:{value:new THREE.Color(0xf2a56b)},uFogDensity:{value:0.028},uCamPos:{value:new THREE.Vector3()}};
 function patchFog(mat){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,fogUniforms);
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;')
-  .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*'+
-   '(defined(USE_INSTANCING)?instanceMatrix:mat4(1.0))*vec4(transformed,1.0)).xyz;');
+  .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+   { vec4 wp4=vec4(transformed,1.0);
+     #ifdef USE_INSTANCING
+       wp4=instanceMatrix*wp4;
+     #endif
+     vWP=(modelMatrix*wp4).xyz; }`);
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;\nuniform float uFogOn;uniform vec3 uFogColor;uniform float uFogDensity;uniform vec3 uCamPos;')
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
    { float dist=length(vWP-uCamPos);

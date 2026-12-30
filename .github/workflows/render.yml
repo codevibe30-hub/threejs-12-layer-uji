@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm install --no-audit --no-fund
       - run: node render/render.mjs ${{ inputs.from }} ${{ inputs.to }}
       - uses: actions/upload-artifact@v4
