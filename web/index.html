@@ -258,7 +258,7 @@ const bobber=new THREE.Group();world.add(bobber);
 M(new THREE.SphereGeometry(0.07,12,10),P.red,0,0.02,0,bobber);
 M(new THREE.SphereGeometry(0.055,12,10),P.white,0,-0.045,0,bobber);
 // lele babon
-const fish=new THREE.Group();fish.visible=false;world.add(fish);
+const fish=new THREE.Group();fish.visible=false;fish.scale.setScalar(0.66);world.add(fish);
 const fishMat=regMat(0x46586a,{roughness:0.45}),fishBelly=regMat(0xc9cfc4,{roughness:0.6});
 const fbody=M(new THREE.SphereGeometry(0.5,20,14),fishMat,0,0,0,fish);fbody.scale.set(0.62,0.55,1.55);
 const fbelly=M(new THREE.SphereGeometry(0.46,18,12),fishBelly,0,-0.12,0.05,fish);fbelly.scale.set(0.55,0.42,1.4);
@@ -290,7 +290,7 @@ function palm(x,z,h,lean){const g=new THREE.Group();g.position.set(x,groundH(x,z
   const c=M(new THREE.CylinderGeometry(0.13*(1-t*0.4),0.16*(1-t*0.4),h/seg+0.06,7),P.trunkPalm,px,py+h/seg/2,0,g);
   c.rotation.z=lean;t=>0;px+=Math.sin(lean)*h/seg;py+=Math.cos(lean)*h/seg;}
  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+rr(-0.12,0.12),tier=i%2;
-  const frond=M(new THREE.PlaneGeometry(1.15,2.9,1,6),regMat(0x55883a,{map:frondTex,side:THREE.DoubleSide,alphaTest:0.32,flatColor:0x4e8a34}),px,py,z*0,g);
+  const frond=M(new THREE.PlaneGeometry(0.95,2.9,1,6),regMat(0x74b354,{map:frondTex,side:THREE.DoubleSide,alphaTest:0.32,flatColor:0x4e8a34}),px,py,z*0,g);
   const pos=frond.geometry.attributes.position;for(let j=0;j<pos.count;j++){const y=pos.getY(j);
    pos.setZ(j,-Math.pow((y+1.45)/2.9,2)*1.25);}frond.geometry.computeVertexNormals();
   frond.position.set(px+Math.cos(a)*(1.0+tier*0.22),py+0.42-tier*0.34,Math.sin(a)*(1.0+tier*0.22));
@@ -395,11 +395,11 @@ function canopyLeafPos(spread){const c=canopyCenters[Math.floor(rnd()*canopyCent
 // daun dasar tajuk (kelihatan sejak awal, bentuk daun individual)
 const leafBasePair=regMat(0xffffff,{map:singleLeafTex,side:THREE.DoubleSide,alphaTest:0.38,flatColor:0x4d7c2e});
 patchFog(leafBasePair.lit);
-instanced(leafCardGeo,leafBasePair,1500,()=>canopyLeafPos(1.95),'0.055','0.85',world,[0.2,0.36]);
+instanced(leafCardGeo,leafBasePair,1500,()=>canopyLeafPos(1.95),'0.055','0.85',world,[0.3,0.48]);
 // daun lebat layer 7: tajuk penuh kumpulan daun-daun
 const leafDensePair=regMat(0xffffff,{map:singleLeafTex,side:THREE.DoubleSide,alphaTest:0.38,flatColor:0x4d7c2e});
 patchFog(leafDensePair.lit);
-instanced(leafCardGeo,leafDensePair,5600,()=>canopyLeafPos(2.3),'0.06','0.85',null,[0.18,0.38]);
+instanced(leafCardGeo,leafDensePair,5600,()=>canopyLeafPos(2.3),'0.06','0.85',null,[0.28,0.5]);
 // semak + pohon latar: klaster daun individual, bukan gumpalan
 const bushCenters=[];
 for(let i=0;i<30;i++){let x,z,tries=0;
@@ -413,7 +413,7 @@ instanced(leafCardGeo,leafDensePair,3000,()=>{
  const th=rnd()*6.28,ph=Math.acos(rr(-0.4,1)),rad=rr(0.15,b[3]);
  dummy.position.set(b[0]+Math.sin(ph)*Math.cos(th)*rad,b[1]+Math.cos(ph)*rad*0.75,b[2]+Math.sin(ph)*Math.sin(th)*rad);
  dummy.rotation.set(rnd()*6.28,rnd()*6.28,rnd()*6.28);
- const sc=rr(0.8,1.5);dummy.scale.set(sc,sc,sc);},null,null,null,[0.17,0.34]);
+ const sc=rr(0.8,1.5);dummy.scale.set(sc,sc,sc);},null,null,null,[0.26,0.44]);
 // rumput rapat: bilah + rumpun, menutup tanah foreground+midground
 function grassPos(core){let x,z,tries=0;
  do{if(core&&rnd()<0.78){x=rr(-13.5,13.5);z=rr(-11.5,12.5);}else{x=rr(-19,19);z=rr(-16,14);}tries++;}
@@ -423,11 +423,11 @@ function grassPos(core){let x,z,tries=0;
 const bladeGeo=new THREE.ConeGeometry(0.075,0.85,3);bladeGeo.translate(0,0.42,0);
 const grassPair=regMat(0xffffff,{flatShading:true});patchFog(grassPair.lit);
 instanced(bladeGeo,grassPair,15000,()=>{grassPos(true);
- const sc=rr(0.75,1.9);dummy.scale.set(sc,sc*rr(0.85,1.6),sc);},
+ const sc=rr(0.7,1.35);dummy.scale.set(sc,sc*rr(0.8,1.25),sc);},
  '0.13','clamp(transformed.y*1.5,0.0,1.0)',null,[0.19,0.36]);
 const tuftGeo=new THREE.ConeGeometry(0.2,0.6,5);tuftGeo.translate(0,0.3,0);
 instanced(tuftGeo,grassPair,3400,()=>{grassPos(true);
- const sc=rr(0.8,1.9);dummy.scale.set(sc,sc*rr(0.8,1.4),sc);},null,null,null,[0.17,0.32]);
+ const sc=rr(0.75,1.45);dummy.scale.set(sc,sc*rr(0.75,1.15),sc);},null,null,null,[0.17,0.32]);
 // alang-alang tepi kolam rapat
 const alangGeo=new THREE.ConeGeometry(0.05,1.45,3);alangGeo.translate(0,0.72,0);
 const alangPair=regMat(0xffffff,{flatShading:true});patchFog(alangPair.lit);
@@ -469,10 +469,10 @@ const waterShader=new THREE.Mesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI
    vec3 V=normalize(uCamPos-vWP);
    float fres=pow(1.0-max(dot(N,V),0.0),2.4);
    float depth=smoothstep(1.0,0.25,length(vUv-0.5)*2.0);
-   vec3 deep=vec3(0.03,0.19,0.27),shallow=vec3(0.10,0.38,0.40);
+   vec3 deep=vec3(0.015,0.13,0.21),shallow=vec3(0.05,0.27,0.30);
    vec3 skyRef=mix(vec3(0.85,0.45,0.26),vec3(0.34,0.30,0.50),clamp(V.y*1.6,0.0,1.0));
    vec3 col=mix(shallow,deep,depth);
-   col=mix(col,skyRef,0.12+fres*0.45);
+   col=mix(col,skyRef,0.05+fres*0.42);
    vec3 R=reflect(-V,N);
    float spec=pow(max(dot(R,normalize(uSunDir)),0.0),140.0);
    col+=vec3(1.0,0.62,0.3)*spec*1.4;
@@ -625,7 +625,7 @@ window.captureFrame=function(frame){const t=frame/FPS;
  godRays.uniforms.uSunUV.value.set(sp2.x*0.5+0.5,sp2.y*0.5+0.5);
 
  // --- pose Darto per beat ---
- let px,pz,py=0.39,face=0.35,lean=0,bob=0;
+ let px,pz,py=0.39,face=0.55,lean=0,bob=0;
  let aL=[0,0,0.25],aR=[0,0,-0.25],lL=0,lR=0,headTilt=0,headNod=0;
  const dockEnd=[2.0,6.15];
  if(t<5.2){ // jalan ke dermaga bawa pancing
@@ -674,9 +674,9 @@ window.captureFrame=function(frame){const t=frame/FPS;
   lean=lerp(0.3,0.05,k);aR=[-1.9,0,-0.4];aL=[-0.6,0,0.5];
   lL=Math.sin(t*6)*0.4*(1-k);lR=-lL;
  }else{ // punchline: angkat lele + jempol
-  px=dockEnd[0];pz=dockEnd[1];face=0.3;
+  px=dockEnd[0];pz=dockEnd[1];face=0.55;
   bob=Math.abs(Math.sin(t*4.6))*0.045;
-  aR=[-2.85,0,-0.35];aL=[-2.2+Math.sin(t*5.2)*0.28,0,0.65];
+  aR=[-2.35,0,-0.55];aL=[-2.2+Math.sin(t*5.2)*0.28,0,0.65];
   headTilt=Math.sin(t*2.4)*0.09;lL=0.18;lR=-0.18;
  }
  char.position.set(px,py+bob,pz);char.rotation.y=face;char.rotation.x=lean;
@@ -719,10 +719,10 @@ window.captureFrame=function(frame){const t=frame/FPS;
   fish.position.set(4.15+Math.sin(t*1.15)*0.85,-0.3+leap*0.95,7.9+Math.cos(t*1.15)*0.7);
   fish.rotation.set(leap*-0.8,t*1.15+1.57,Math.sin(t*14)*0.3);}
  else if(t<29.6){fish.visible=true;const k=smooth(seg(t,27.67,29.6));
-  fish.position.lerpVectors(V3(4.15,-0.2,7.9),V3(px+0.42,py+1.95,pz+0.18),k);
+  fish.position.lerpVectors(V3(4.15,-0.2,7.9),V3(px+0.58,py+1.62,pz+0.3),k);
   fish.rotation.set(lerp(0,2.65,k),0.3,Math.sin(t*11)*0.3);}
  else{fish.visible=true;
-  fish.position.set(px+0.42,py+1.98+bob,pz+0.18);
+  fish.position.set(px+0.58,py+1.64+bob,pz+0.3);
   fish.rotation.set(2.65+Math.sin(t*9)*0.14,0.3,Math.sin(t*11)*0.34);}
  splashAt(3.3,8.4,22.35,t);
  if(t>=24.5&&t<25.7)splashAt(4.9,7.6,24.5,t);
