@@ -63,17 +63,17 @@ function regMat(color,opts={}){const flat=new THREE.MeshBasicMaterial({color,map
  const lit=new THREE.MeshStandardMaterial({color,map:opts.map||null,roughness:opts.roughness??0.9,metalness:0,
   transparent:!!opts.transparent,opacity:opts.opacity??1,side:opts.side||THREE.FrontSide,
   emissive:opts.emissive||0x000000,emissiveIntensity:opts.emissiveIntensity??1,flatShading:!!opts.flatShading,alphaTest:opts.alphaTest||0});
- const pair={flat,lit,meshes:[]};matPairs.push(pair);return pair;}
+ const pair={flat,lit,meshes:[],baseColor:color,flatColor:opts.flatColor||color};matPairs.push(pair);return pair;}
 function M(geo,pair,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,pair.flat);m.position.set(x,y,z);
  m.castShadow=true;m.receiveShadow=true;pair.meshes.push(m);parent.add(m);return m;}
 
 const P={
- ground:regMat(0xffffff,{map:groundTex}), wood:regMat(0xffffff,{map:woodTex,roughness:0.85}),
- woodDark:regMat(0x9a7a5c,{map:woodTex}), roof:regMat(0xffffff,{map:roofTex,roughness:0.95}),
- weave:regMat(0xffffff,{map:weaveTex}), bark:regMat(0xffffff,{map:barkTex,roughness:1}),
+ ground:regMat(0xffffff,{map:groundTex,flatColor:0x6d8a44}), wood:regMat(0xffffff,{map:woodTex,roughness:0.85,flatColor:0x8a5a33}),
+ woodDark:regMat(0x9a7a5c,{map:woodTex}), roof:regMat(0xffffff,{map:roofTex,roughness:0.95,flatColor:0x9a4a30}),
+ weave:regMat(0xffffff,{map:weaveTex,flatColor:0xc2a06b}), bark:regMat(0xffffff,{map:barkTex,roughness:1,flatColor:0x6b4a33}),
  leaf:regMat(0x4d7c2e,{flatShading:true}), leaf2:regMat(0x63963a,{flatShading:true}),
  trunkPalm:regMat(0xb9a58c,{map:barkTex}), skin:regMat(0xc98a5e,{roughness:0.7}),
- shirt:regMat(0xe8e2d2,{roughness:0.8}), sarung:regMat(0xffffff,{map:sarungTex}),
+ shirt:regMat(0xe8e2d2,{roughness:0.8}), sarung:regMat(0xffffff,{map:sarungTex,flatColor:0x2c4f78}),
  peci:regMat(0x1c1c22,{roughness:0.6}), hill:regMat(0x55755a,{flatShading:true,emissive:0x14241a}),
  hillFar:regMat(0x6b8772,{flatShading:true,emissive:0x182a20}), rock:regMat(0x8d8d90,{flatShading:true,roughness:1}),
  windowGlow:regMat(0xffc46b,{emissive:0xffa63d,emissiveIntensity:1.15}),
@@ -194,7 +194,7 @@ for(let i=0;i<9;i++){const t=i/8,cx=lerp(0.4,2.6,t),cz=lerp(2.6,7.6,t);
  const plank=M(new THREE.BoxGeometry(1.5,0.1,0.55),P.wood,cx,0.34,cz,dock);plank.rotation.y=-Math.atan2(dockDir.x,dockDir.y);}
 for(let i=0;i<5;i++){const t=i/4,cx=lerp(0.4,2.6,t),cz=lerp(2.6,7.6,t);
  for(const s of [-0.62,0.62])M(new THREE.CylinderGeometry(0.07,0.08,1.1,7),P.bark,cx+s*0.94,0,cz-s*0.33,dock);}
-const char=new THREE.Group();char.position.set(2.35,0.39,6.9);char.rotation.y=0.5;world.add(char);
+const char=new THREE.Group();char.position.set(2.0,0.39,6.15);char.rotation.y=0.5;world.add(char);
 const sarung=M(new THREE.CylinderGeometry(0.17,0.24,0.52,12),P.sarung,0,0.28,0,char);
 M(new THREE.CapsuleGeometry(0.19,0.3,4,12),P.shirt,0,0.78,0,char);
 M(new THREE.SphereGeometry(0.21,18,14),P.skin,0,1.28,0,char);
@@ -246,7 +246,7 @@ box(30,0.2,30,0x7d8a6a,0,-0.1,0); box(11,0.15,7,0x5b84a8,POND.x,0.02,POND.z);
 box(0.9,4.6,0.9,0x8a6a4a,treePos.x,2.3,treePos.z); box(3.9,2.4,3.9,0x5f7d3a,treePos.x,6.2,treePos.z);
 box(3.4,2.2,2.8,0xb09a72,-0.95,4.5,-1.45); box(4.0,0.5,3.4,0x9a5540,-0.95,5.85,-1.45);
 box(1.6,0.25,5.6,0xa8845c,1.5,0.3,5.1).rotation.y=-0.33;
-box(0.45,1.15,0.45,0xd8cfc0,2.35,0.95,6.9); box(0.42,0.42,0.42,0xc98a5e,2.35,1.75,6.9);
+box(0.45,1.15,0.45,0xd8cfc0,2.0,0.95,6.15); box(0.42,0.42,0.42,0xc98a5e,2.0,1.75,6.15);
 
 // ---------- lights (layer 3) + shadows (5) ----------
 const sunDir=new THREE.Vector3(-0.62,0.34,-0.55).normalize();
@@ -297,7 +297,7 @@ const dummy=new THREE.Object3D(), tmpColor=new THREE.Color();
 function instanced(geo,pair,count,placer,windAmp,bendExpr){
  const im=new THREE.InstancedMesh(geo,pair.lit,count);im.castShadow=false;im.receiveShadow=true;
  for(let i=0;i<count;i++){placer(i);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
-  im.setColorAt(i,tmpColor.setHSL(0.27+rnd()*0.06,0.52+rnd()*0.22,0.2+rnd()*0.15));}
+  im.setColorAt(i,tmpColor.setHSL(0.27+rnd()*0.06,0.55+rnd()*0.2,0.15+rnd()*0.13));}
  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
  foliage.add(im);pair.meshes.push(im);
  if(windAmp)patchWind(pair.lit,windAmp,bendExpr);
@@ -432,7 +432,7 @@ function applyStage(s){if(s===curStage)return;curStage=s;
  boxGroup.visible=!real;world.visible=real;terrain.visible=real;
  for(const p of matPairs)for(const m of p.meshes)m.material=(s>=3||p===grassPair||p===alangPair||p===leafPair||p===flowerPair)?p.lit:p.flat;
  // texture off at stage 1: swap map out
- for(const p of matPairs){const useTex=s>=2;p.flat.map=useTex?(p.lit.map||null):null;p.flat.needsUpdate=true;
+ for(const p of matPairs){const useTex=s>=2;p.flat.map=useTex?(p.lit.map||null):null;p.flat.color.set(useTex?p.baseColor:p.flatColor);p.flat.needsUpdate=true;
    if(s>=3&&!useTex){} }
  sun.intensity=s>=3?2.15:0;hemi.intensity=s>=3?0.55:0;amb.intensity=s>=3?0.12:0;
  sun.color.set(s>=4?0xffc79a:0xfff0d8);hemi.color.set(s>=4?0xc9a0c8:0xbfd4e6);
