@@ -74,15 +74,15 @@ const P={
  leaf:regMat(0x4d7c2e,{flatShading:true}), leaf2:regMat(0x63963a,{flatShading:true}),
  trunkPalm:regMat(0xb9a58c,{map:barkTex}), skin:regMat(0xc98a5e,{roughness:0.7}),
  shirt:regMat(0xe8e2d2,{roughness:0.8}), sarung:regMat(0xffffff,{map:sarungTex}),
- peci:regMat(0x1c1c22,{roughness:0.6}), hill:regMat(0x4a6b4f,{flatShading:true}),
- hillFar:regMat(0x5d7a68,{flatShading:true}), rock:regMat(0x8d8d90,{flatShading:true,roughness:1}),
+ peci:regMat(0x1c1c22,{roughness:0.6}), hill:regMat(0x55755a,{flatShading:true,emissive:0x14241a}),
+ hillFar:regMat(0x6b8772,{flatShading:true,emissive:0x182a20}), rock:regMat(0x8d8d90,{flatShading:true,roughness:1}),
  windowGlow:regMat(0xffc46b,{emissive:0xffa63d,emissiveIntensity:1.15}),
  lantern:regMat(0xffd98a,{emissive:0xffb84d,emissiveIntensity:1.55}),
  white:regMat(0xf2ede0), red:regMat(0xb23a2e),
 };
 
 // ---------- height fog patch (layer 10) + wind patch (layer 8) ----------
-const fogUniforms={uFogOn:{value:0},uFogColor:{value:new THREE.Color(0xe8a37c)},uFogDensity:{value:0.013},uCamPos:{value:new THREE.Vector3()}};
+const fogUniforms={uFogOn:{value:0},uFogColor:{value:new THREE.Color(0xdfa184)},uFogDensity:{value:0.013},uCamPos:{value:new THREE.Vector3()}};
 function patchFog(mat){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,fogUniforms);
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;')
   .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
@@ -121,13 +121,13 @@ function groundH(x,z){let h=Math.sin(x*0.16)*Math.cos(z*0.13)*0.55+Math.sin(x*0.
 const terrainGeo=new THREE.PlaneGeometry(90,90,110,110); terrainGeo.rotateX(-Math.PI/2);
 {const pos=terrainGeo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,groundH(pos.getX(i),pos.getZ(i)));terrainGeo.computeVertexNormals();}
 const terrain=M(terrainGeo,P.ground,0,0,0); terrain.castShadow=false;
+const world=new THREE.Group();scene.add(world);
 
 // distant hills / gunung
-for(const [x,z,r,h,p] of [[-26,-34,20,13,P.hillFar],[8,-42,26,17,P.hillFar],[30,-30,16,10,P.hill],[-38,-18,15,9,P.hill],[38,-12,13,7,P.hill]]){
- const hill=M(new THREE.ConeGeometry(r,h,7,3),p,x,h/2-1.2,z);hill.castShadow=false;hill.rotation.y=rnd()*3;}
+for(const [x,z,r,h,p] of [[-30,-46,22,10,P.hillFar],[6,-54,28,13,P.hillFar],[34,-42,18,8,P.hill],[-44,-26,16,7,P.hill],[44,-20,15,6,P.hill]]){
+ const hill=M(new THREE.ConeGeometry(r,h,7,3),p,x,h/2-1.2,z,world);hill.castShadow=false;hill.rotation.y=rnd()*3;}
 
 // ---------- big tree + tree house ----------
-const world=new THREE.Group();scene.add(world);
 const treePos=new THREE.Vector3(-2.6,0,-1.2);
 function branch(from,dir,len,r0,r1,depth,parent){
  const geo=new THREE.CylinderGeometry(r1,r0,len,7);geo.translate(0,len/2,0);
@@ -243,7 +243,7 @@ const boxGroup=new THREE.Group();scene.add(boxGroup);
 function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color}));
  m.position.set(x,y,z);boxGroup.add(m);return m;}
 box(30,0.2,30,0x7d8a6a,0,-0.1,0); box(11,0.15,7,0x5b84a8,POND.x,0.02,POND.z);
-box(0.9,4.6,0.9,0x8a6a4a,treePos.x,2.3,treePos.z); box(4.6,2.6,4.6,0x5f7d3a,treePos.x,6.4,treePos.z);
+box(0.9,4.6,0.9,0x8a6a4a,treePos.x,2.3,treePos.z); box(3.9,2.4,3.9,0x5f7d3a,treePos.x,6.2,treePos.z);
 box(3.4,2.2,2.8,0xb09a72,-0.95,4.5,-1.45); box(4.0,0.5,3.4,0x9a5540,-0.95,5.85,-1.45);
 box(1.6,0.25,5.6,0xa8845c,1.5,0.3,5.1).rotation.y=-0.33;
 box(0.45,1.15,0.45,0xd8cfc0,2.35,0.95,6.9); box(0.42,0.42,0.42,0xc98a5e,2.35,1.75,6.9);
@@ -280,7 +280,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(140,32,18),new THREE.ShaderMat
    float cl=noise(cuv*1.5+vec2(uTime*0.008,0.0))*0.6+noise(cuv*3.6-vec2(uTime*0.012,0.0))*0.4;
    float cloud=smoothstep(0.58,0.82,cl)*smoothstep(0.02,0.14,h)*smoothstep(0.85,0.4,h);
    col=mix(col,mix(vec3(0.98,0.6,0.45),vec3(0.42,0.32,0.52),smoothstep(0.05,0.55,h)),cloud*0.55);
-   gl_FragColor=vec4(col,1.0);}`}));
+   gl_FragColor=vec4(pow(col,vec3(2.1)),1.0);}`}));
 sky.visible=false;scene.add(sky);
 
 // ---------- AO contact discs (layer 6, pendamping SSAO) ----------
@@ -322,8 +322,7 @@ const leafPair=regMat(0xffffff,{flatShading:true});patchFog(leafPair.lit);
 instanced(leafBlobGeo,leafPair,850,i=>{let cx,cy,cz;
  if(i<620){const c=canopyCenters[i%canopyCenters.length];const th=rnd()*6.28,ph=Math.acos(rr(-1,1)),rad=rr(0.9,2.0);
   cx=c.x+Math.sin(ph)*Math.cos(th)*rad;cy=c.y+0.4+Math.cos(ph)*rad*0.62;cz=c.z+Math.sin(ph)*Math.sin(th)*rad;}
- else{const a=rnd()*6.28,rad=rr(4.5,13);cx=Math.cos(a)*rad;cz=Math.sin(a)*rad*0.75-1;
-  if(((cx-POND.x)/POND.rx)**2+((cz-POND.z)/POND.rz)**2<1.15){cx+=6;}
+ else{let tries=0;do{const a=rnd()*6.28,rad=rr(4.5,13);cx=Math.cos(a)*rad;cz=Math.sin(a)*rad*0.75-1;tries++;}while(tries<12&&((cx-POND.x)/POND.rx)**2+((cz-POND.z)/POND.rz)**2<1.25);
   cy=groundH(cx,cz)+rr(0.25,0.7);}
  dummy.position.set(cx,cy,cz);dummy.rotation.set(rnd()*3,rnd()*3,rnd()*3);
  const s=rr(0.7,1.8);dummy.scale.set(s,s*0.8,s);},'0.07','0.85');
@@ -373,7 +372,7 @@ const waterShader=new THREE.Mesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI
    float dist=length(vWP-uCamPos);
    float f=clamp(1.0-exp(-0.0009*dist*dist),0.0,0.9)*uFogOn;
    col=mix(col,uFogColor,f);
-   gl_FragColor=vec4(col,0.94);}`}));
+   gl_FragColor=vec4(pow(col,vec3(2.0)),0.94);}`}));
 waterShader.position.set(POND.x,0.0,POND.z);waterShader.scale.set(POND.rx,1,POND.rz);
 waterShader.visible=false;world.add(waterShader);
 
@@ -414,7 +413,7 @@ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null}},
   void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;
    c=c*vec3(1.03,1.0,0.96)+vec3(0.008,0.012,0.035);           // gain anget + lift biru
    float lum=dot(c,vec3(0.299,0.587,0.114));
-   c=mix(vec3(lum),c,1.22);                                     // saturasi
+   c=mix(vec3(lum),c,1.14);                                     // saturasi
    c=(c-0.5)*1.1+0.5;                                           // kontras
    float d=distance(vUv,vec2(0.5,0.46));
    c*=1.0-smoothstep(0.52,0.95,d)*0.34;                         // vignette
@@ -436,7 +435,7 @@ function applyStage(s){if(s===curStage)return;curStage=s;
  for(const p of matPairs){const useTex=s>=2;p.flat.map=useTex?(p.lit.map||null):null;p.flat.needsUpdate=true;
    if(s>=3&&!useTex){} }
  sun.intensity=s>=3?2.15:0;hemi.intensity=s>=3?0.55:0;amb.intensity=s>=3?0.12:0;
- sun.color.set(s>=4?0xffb877:0xfff0d8);hemi.color.set(s>=4?0xc9a0c8:0xbfd4e6);
+ sun.color.set(s>=4?0xffc79a:0xfff0d8);hemi.color.set(s>=4?0xc9a0c8:0xbfd4e6);
  hemi.groundColor.set(s>=4?0x5a4a3d:0x6a7a52);
  sky.visible=s>=4;scene.background=s>=4?null:new THREE.Color(s===0?0x9aa0a3:0xa8b6ba);
  sun.castShadow=s>=5;
