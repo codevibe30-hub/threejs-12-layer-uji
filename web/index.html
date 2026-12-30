@@ -76,13 +76,13 @@ const P={
  shirt:regMat(0xe8e2d2,{roughness:0.8}), sarung:regMat(0xffffff,{map:sarungTex}),
  peci:regMat(0x1c1c22,{roughness:0.6}), hill:regMat(0x4a6b4f,{flatShading:true}),
  hillFar:regMat(0x5d7a68,{flatShading:true}), rock:regMat(0x8d8d90,{flatShading:true,roughness:1}),
- windowGlow:regMat(0xffc46b,{emissive:0xffa63d,emissiveIntensity:1.6}),
- lantern:regMat(0xffd98a,{emissive:0xffb84d,emissiveIntensity:2.4}),
+ windowGlow:regMat(0xffc46b,{emissive:0xffa63d,emissiveIntensity:1.15}),
+ lantern:regMat(0xffd98a,{emissive:0xffb84d,emissiveIntensity:1.55}),
  white:regMat(0xf2ede0), red:regMat(0xb23a2e),
 };
 
 // ---------- height fog patch (layer 10) + wind patch (layer 8) ----------
-const fogUniforms={uFogOn:{value:0},uFogColor:{value:new THREE.Color(0xf2a56b)},uFogDensity:{value:0.028},uCamPos:{value:new THREE.Vector3()}};
+const fogUniforms={uFogOn:{value:0},uFogColor:{value:new THREE.Color(0xe8a37c)},uFogDensity:{value:0.013},uCamPos:{value:new THREE.Vector3()}};
 function patchFog(mat){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,fogUniforms);
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;')
   .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
@@ -95,7 +95,7 @@ function patchFog(mat){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,fogUni
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
    { float dist=length(vWP-uCamPos);
      float heightFactor=exp(-max(vWP.y,0.0)*0.16);
-     float f=1.0-exp(-uFogDensity*uFogDensity*dist*dist*heightFactor*2.6);
+     float f=1.0-exp(-uFogDensity*uFogDensity*dist*dist*heightFactor*1.6);
      f=clamp(f,0.0,0.92)*uFogOn;
      gl_FragColor.rgb=mix(gl_FragColor.rgb,uFogColor,f); }`);};}
 const windUniforms={uTime:{value:0},uWind:{value:0}};
@@ -273,7 +273,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(140,32,18),new THREE.ShaderMat
    col=mix(col,vec3(0.55,0.36,0.58),smoothstep(0.14,0.48,h));
    col=mix(col,vec3(0.20,0.17,0.42),smoothstep(0.45,0.9,h));
    float sd=max(dot(normalize(vDir),normalize(uSunDir)),0.0);
-   col+=vec3(1.0,0.55,0.22)*pow(sd,7.0)*0.55;
+   col+=vec3(1.0,0.55,0.22)*pow(sd,7.0)*0.34;
    col+=vec3(1.0,0.72,0.38)*pow(sd,90.0)*1.1;
    col+=vec3(1.0,0.85,0.6)*smoothstep(0.9993,0.9997,sd)*2.4;
    vec2 cuv=vDir.xz/(abs(vDir.y)+0.22);
@@ -288,8 +288,8 @@ const aoGroup=new THREE.Group();aoGroup.visible=false;scene.add(aoGroup);
 function aoDisc(x,y,z,r,op){const m=new THREE.Mesh(new THREE.CircleGeometry(r,26),
  new THREE.MeshBasicMaterial({color:0x141a10,transparent:true,opacity:op,depthWrite:false}));
  m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;aoGroup.add(m);}
-aoDisc(treePos.x,0.06,treePos.z,1.5,0.42);aoDisc(-0.4,0.05,-1.2,3.4,0.3);
-aoDisc(2.35,0.41,6.9,0.42,0.45);aoDisc(1.5,0.12,5.1,1.1,0.3);
+aoDisc(treePos.x,0.06,treePos.z,1.25,0.25);aoDisc(-0.4,0.05,-1.2,3.2,0.16);
+aoDisc(1.5,0.12,5.1,1.0,0.18);
 
 // ---------- foliage instancing (layer 7) + wind (8) ----------
 const foliage=new THREE.Group();foliage.visible=false;scene.add(foliage);
@@ -297,7 +297,7 @@ const dummy=new THREE.Object3D(), tmpColor=new THREE.Color();
 function instanced(geo,pair,count,placer,windAmp,bendExpr){
  const im=new THREE.InstancedMesh(geo,pair.lit,count);im.castShadow=false;im.receiveShadow=true;
  for(let i=0;i<count;i++){placer(i);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
-  im.setColorAt(i,tmpColor.setHSL(0.26+rnd()*0.07,0.5+rnd()*0.25,0.3+rnd()*0.2));}
+  im.setColorAt(i,tmpColor.setHSL(0.27+rnd()*0.06,0.52+rnd()*0.22,0.2+rnd()*0.15));}
  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
  foliage.add(im);pair.meshes.push(im);
  if(windAmp)patchWind(pair.lit,windAmp,bendExpr);
@@ -360,13 +360,13 @@ const waterShader=new THREE.Mesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI
    vec3 V=normalize(uCamPos-vWP);
    float fres=pow(1.0-max(dot(N,V),0.0),2.4);
    float depth=smoothstep(1.0,0.25,length(vUv-0.5)*2.0);
-   vec3 deep=vec3(0.05,0.23,0.30),shallow=vec3(0.16,0.45,0.47);
-   vec3 skyRef=mix(vec3(0.98,0.55,0.30),vec3(0.45,0.36,0.58),clamp(V.y*1.6,0.0,1.0));
+   vec3 deep=vec3(0.03,0.19,0.27),shallow=vec3(0.10,0.38,0.40);
+   vec3 skyRef=mix(vec3(0.85,0.45,0.26),vec3(0.34,0.30,0.50),clamp(V.y*1.6,0.0,1.0));
    vec3 col=mix(shallow,deep,depth);
-   col=mix(col,skyRef,0.25+fres*0.6);
+   col=mix(col,skyRef,0.12+fres*0.45);
    vec3 R=reflect(-V,N);
    float spec=pow(max(dot(R,normalize(uSunDir)),0.0),140.0);
-   col+=vec3(1.0,0.62,0.3)*spec*2.2;
+   col+=vec3(1.0,0.62,0.3)*spec*1.4;
    float edge=smoothstep(0.86,0.995,length(vUv-0.5)*2.0);
    float foam=edge*smoothstep(0.45,0.8,noise(p*6.0+uTime*0.5));
    col=mix(col,vec3(0.95,0.93,0.88),foam*0.65);
@@ -383,7 +383,7 @@ const mistTex=canvasTex(128,64,(g,w,h)=>{const gr=g.createRadialGradient(64,32,4
 const mistGroup=new THREE.Group();mistGroup.visible=false;scene.add(mistGroup);
 const mists=[];
 for(let i=0;i<16;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex,transparent:true,
- opacity:rr(0.1,0.26),depthWrite:false,color:0xf6c49a}));
+ opacity:rr(0.05,0.14),depthWrite:false,color:0xf6c49a}));
  const x=rr(-22,22),z=rr(-26,-6);sp.position.set(x,rr(0.6,2.6),z);sp.scale.set(rr(9,18),rr(2.2,4),1);
  sp.userData={x,ph:rnd()*6.28};mistGroup.add(sp);mists.push(sp);}
 const dustGeo=new THREE.BufferGeometry();{const pts=[];
@@ -398,21 +398,21 @@ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W,H,{type
 composer.addPass(new RenderPass(scene,camera));
 const ssao=new SSAOPass(scene,camera,W/2,H/2);ssao.kernelRadius=0.55;ssao.minDistance=0.004;ssao.maxDistance=0.09;
 ssao.enabled=false;composer.addPass(ssao);
-const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.55,0.75,0.82);bloom.enabled=false;composer.addPass(bloom);
-const godRays=new ShaderPass({uniforms:{tDiffuse:{value:null},uSunUV:{value:new THREE.Vector2(0.3,0.72)},uStrength:{value:0.5}},
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.38,0.7,0.85);bloom.enabled=false;composer.addPass(bloom);
+const godRays=new ShaderPass({uniforms:{tDiffuse:{value:null},uSunUV:{value:new THREE.Vector2(0.3,0.72)},uStrength:{value:0.3}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse;uniform vec2 uSunUV;uniform float uStrength;
   void main(){vec4 base=texture2D(tDiffuse,vUv);
    vec2 delta=(vUv-uSunUV)*0.012;vec2 uv=vUv;vec3 acc=vec3(0.0);float decay=1.0;
    for(int i=0;i<28;i++){uv-=delta;vec3 s=texture2D(tDiffuse,uv).rgb;
-    float lum=max(max(s.r,s.g),s.b);acc+=s*smoothstep(0.72,1.25,lum)*decay;decay*=0.94;}
+    float lum=max(max(s.r,s.g),s.b);acc+=s*smoothstep(0.85,1.3,lum)*decay;decay*=0.94;}
    gl_FragColor=vec4(base.rgb+acc/28.0*uStrength*2.4,base.a);}`});
 godRays.enabled=false;composer.addPass(godRays);
 const grade=new ShaderPass({uniforms:{tDiffuse:{value:null}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse;
   void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;
-   c=c*vec3(1.06,1.0,0.92)+vec3(0.012,0.016,0.045);           // gain anget + lift biru
+   c=c*vec3(1.03,1.0,0.96)+vec3(0.008,0.012,0.035);           // gain anget + lift biru
    float lum=dot(c,vec3(0.299,0.587,0.114));
    c=mix(vec3(lum),c,1.22);                                     // saturasi
    c=(c-0.5)*1.1+0.5;                                           // kontras
@@ -435,7 +435,7 @@ function applyStage(s){if(s===curStage)return;curStage=s;
  // texture off at stage 1: swap map out
  for(const p of matPairs){const useTex=s>=2;p.flat.map=useTex?(p.lit.map||null):null;p.flat.needsUpdate=true;
    if(s>=3&&!useTex){} }
- sun.intensity=s>=3?2.6:0;hemi.intensity=s>=3?0.75:0;amb.intensity=s>=3?0.12:0;
+ sun.intensity=s>=3?2.15:0;hemi.intensity=s>=3?0.55:0;amb.intensity=s>=3?0.12:0;
  sun.color.set(s>=4?0xffb877:0xfff0d8);hemi.color.set(s>=4?0xc9a0c8:0xbfd4e6);
  hemi.groundColor.set(s>=4?0x5a4a3d:0x6a7a52);
  sky.visible=s>=4;scene.background=s>=4?null:new THREE.Color(s===0?0x9aa0a3:0xa8b6ba);
@@ -446,7 +446,7 @@ function applyStage(s){if(s===curStage)return;curStage=s;
  waterFlat.visible=real&&s<9;waterShader.visible=s>=9;
  fogUniforms.uFogOn.value=s>=10?1:0;mistGroup.visible=s>=10;
  bloom.enabled=s>=11;godRays.enabled=s>=11;dust.visible=s>=11;
- lanternLight.intensity=s>=11?14:0;
+ lanternLight.intensity=s>=11?8:0;
  grade.enabled=s>=12;
  renderer.toneMapping=s>=12?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;
  renderer.toneMappingExposure=1.12;
@@ -469,9 +469,9 @@ function drawLabel(s,frame){og.drawImage(renderer.domElement,0,0);
 const sunWorld=sunDir.clone().multiplyScalar(90);
 window.captureFrame=function(frame){const t=frame/FPS,s=stageOf(frame);applyStage(s);
  const k=smooth(clamp(frame/(TOTAL-1),0,1));
- const ang=lerp(-0.42,0.34,k),rad=lerp(18.5,15.8,k);
- camera.position.set(Math.sin(ang)*rad,lerp(6.4,4.6,k),Math.cos(ang)*rad);
- camera.lookAt(-0.3,2.7,0.6);
+ const ang=lerp(-0.42,0.34,k),rad=lerp(21.5,18.6,k);
+ camera.position.set(Math.sin(ang)*rad,lerp(7.2,5.7,k),Math.cos(ang)*rad);
+ camera.lookAt(-0.3,2.9,0.6);
  windUniforms.uTime.value=t;waterUniforms.uTime.value=t;skyUniforms.uTime.value=t;
  fogUniforms.uCamPos.value.copy(camera.position);waterUniforms.uCamPos.value.copy(camera.position);
  char.position.y=0.39+Math.abs(Math.sin(t*2.4))*0.035;
