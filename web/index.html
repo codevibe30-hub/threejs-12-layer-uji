@@ -365,7 +365,7 @@ function armTex(kind){return partTex(200,512,g=>{
  g.strokeStyle=INK;g.lineWidth=27;g.beginPath();g.moveTo(100,96);g.lineTo(100,420);g.stroke();
  // lengan baju
  g.fillStyle=kind==='brewok'?'#2e6b46':'#c23b2e';g.strokeStyle=INK;g.lineWidth=14;
- g.beginPath();g.moveTo(46,8);g.lineTo(154,8);g.lineTo(138,150);g.lineTo(62,150);
+ g.beginPath();g.moveTo(58,8);g.lineTo(142,8);g.lineTo(130,150);g.lineTo(70,150);
  g.closePath();g.fill();g.stroke();
  // tangan putih outline
  g.fillStyle='#fffaf0';g.lineWidth=13;
@@ -392,7 +392,7 @@ function makeKampungChar(kind){ // kind: 'brewok' | 'udin' — rig 2D flat
  // tangan stick, pivot bahu
  const aL=new THREE.Group(),aR=new THREE.Group();
  aL.position.set(-0.4,0.56,0.02);aR.position.set(0.4,0.56,0.02);hp.add(aL,aR);
- flatPlane(armTex(kind),0.34,0.92,true,aL);flatPlane(armTex(kind),0.34,0.92,true,aR);
+ flatPlane(armTex(kind),0.28,0.92,true,aL);flatPlane(armTex(kind),0.28,0.92,true,aR);
  // kepala flat besar persis sheet
  const hd=new THREE.Group();hd.position.y=0.72;hp.add(hd);
  const headNormal=kind==='brewok'?brewokHeadTex(false):udinHeadTex(false);
@@ -408,8 +408,8 @@ function makeKampungChar(kind){ // kind: 'brewok' | 'udin' — rig 2D flat
 // pose tangan 2D: pitch 3D lama diterjemahkan jadi angkat ke samping-atas di bidang gambar
 function poseArm2D(arm,arr,side){
  const raise=clamp(-arr[0]/2.7,0,1);
- let z=side*(0.22+raise*2.05);
- if(Math.abs(arr[2])>0.7&&raise<0.3)z+=side*0.45; // tangan di pinggang / nunjuk
+ let z=side*(0.16+raise*2.05);
+ if(Math.abs(arr[2])>0.7&&raise<0.3)z+=side*0.22; // tangan di pinggang / nunjuk
  z+=clamp(arr[0],-0.6,0.6)*0.3*(1-raise);        // ayunan jalan
  arm.rotation.set(0,0,z);}
 function place2D(c,x,y,z,t,scream,lean){
