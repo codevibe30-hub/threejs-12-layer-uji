@@ -398,11 +398,11 @@ function canopyLeafPos(spread){const c=canopyCenters[Math.floor(rnd()*canopyCent
 // daun dasar tajuk (kelihatan sejak awal, bentuk daun individual)
 const leafBasePair=regMat(0xffffff,{map:singleLeafTex,side:THREE.DoubleSide,alphaTest:0.38,flatColor:0x4d7c2e});
 patchFog(leafBasePair.lit);
-instanced(leafCardGeo,leafBasePair,4500,()=>canopyLeafPos(2.05),'0.045','0.85',world,[0.36,0.55]);
+instanced(leafCardGeo,leafBasePair,4500,()=>canopyLeafPos(1.9),'0.045','0.85',world,[0.36,0.55]);
 // daun lebat layer 7: tajuk penuh kumpulan daun-daun
 const leafDensePair=regMat(0xffffff,{map:singleLeafTex,side:THREE.DoubleSide,alphaTest:0.38,flatColor:0x4d7c2e});
 patchFog(leafDensePair.lit);
-instanced(leafCardGeo,leafDensePair,16000,()=>canopyLeafPos(2.45),'0.05','0.85',null,[0.34,0.56]);
+instanced(leafCardGeo,leafDensePair,16000,()=>canopyLeafPos(2.25),'0.05','0.85',null,[0.34,0.56]);
 // semak + pohon latar: klaster daun individual, bukan gumpalan
 const bushCenters=[];
 for(let i=0;i<30;i++){let x,z,tries=0;
