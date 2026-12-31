@@ -398,6 +398,7 @@ function makeKampungChar(kind){ // kind: 'brewok' | 'udin' — rig 2D flat
  const headNormal=kind==='brewok'?brewokHeadTex(false):udinHeadTex(false);
  const headScream=kind==='brewok'?brewokHeadTex(true):udinHeadTex(true);
  const headMesh=flatPlane(headNormal,kind==='brewok'?0.98:0.94,kind==='brewok'?1.15:0.99,false,hd,0,0.34,0.04);
+ headMesh.material.color.set(0xd6d6d6); // wajah putih jangan silau kena bloom
  const mo=new THREE.Object3D();hd.add(mo);
  // bayangan kontak nempel tanah/dermaga
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(0.52,26),
