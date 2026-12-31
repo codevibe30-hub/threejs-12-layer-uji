@@ -250,70 +250,178 @@ for(const [leg,sd] of [[legL,-1],[legR,1]]){
  M(new THREE.CapsuleGeometry(0.045,0.42,4,8),P.skin,0,-0.3,0,leg); // kaki stick
  M(new THREE.BoxGeometry(0.11,0.04,0.26),P.woodDark,0,-0.6,0.07,leg);} // sandal
 
-// ---------- karakter design sheet ricks-clips, pakaian kampung (bukan seragam) ----------
-function makeKampungChar(kind){ // kind: 'brewok' | 'udin'
+// ---------- KARAKTER 2D FLAT gaya RicksClips (design sheet, pakaian kampung) ----------
+// Orang = bidang datar 2D ber-outline hitam (canvas texture per bagian tubuh, rig putar),
+// lingkungan tetap three.js 3D 12 layer. Billboard sumbu-Y menghadap kamera.
+function partTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;
+ fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function flatPlane(tex,w,h,pivotTop,parent,x=0,y=0,z=0){
+ const geo=new THREE.PlaneGeometry(w,h);if(pivotTop)geo.translate(0,-h/2,0);
+ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,
+  alphaTest:0.08,side:THREE.DoubleSide,toneMapped:false}));
+ m.castShadow=false;m.receiveShadow=false;m.position.set(x,y,z);parent.add(m);return m;}
+const INK='#191512';
+function brewokHeadTex(scream){return partTex(512,600,g=>{
+ g.lineJoin='round';g.lineCap='round';
+ // wajah oval putih
+ g.fillStyle='#fffaf0';g.strokeStyle=INK;g.lineWidth=17;
+ g.beginPath();g.ellipse(256,302,178,196,0,0,7);g.fill();g.stroke();
+ // jenggot cokelat besar meruncing
+ g.fillStyle='#8a5a30';g.beginPath();
+ g.moveTo(88,272);g.quadraticCurveTo(96,470,256,584);g.quadraticCurveTo(416,470,424,272);
+ g.quadraticCurveTo(356,392,256,398);g.quadraticCurveTo(156,392,88,272);g.closePath();
+ g.fill();g.stroke();
+ g.strokeStyle='rgba(90,52,22,0.75)';g.lineWidth=7;
+ for(const dx of [-110,-66,-24,24,66,110]){g.beginPath();
+  g.moveTo(256+dx,392-Math.abs(dx)*0.28);
+  g.quadraticCurveTo(256+dx*0.72,478,256+dx*0.16,556);g.stroke();}
+ // kumis cokelat tebal
+ g.fillStyle='#6f4525';g.strokeStyle=INK;g.lineWidth=9;
+ for(const sd of [-1,1]){g.save();g.translate(256+sd*62,362);g.rotate(sd*0.32);
+  g.beginPath();g.ellipse(0,0,72,26,0,0,7);g.fill();g.stroke();g.restore();}
+ if(scream){g.fillStyle='#7c241c';g.strokeStyle=INK;g.lineWidth=11;
+  g.beginPath();g.ellipse(256,432,44,56,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#e86a5e';g.beginPath();g.ellipse(256,462,28,20,0,0,7);g.fill();}
+ // mata sayu setengah merem + alis
+ g.strokeStyle=INK;g.lineWidth=13;
+ for(const sd of [-1,1]){const ex=256+sd*72;
+  g.beginPath();g.moveTo(ex-40,262);g.quadraticCurveTo(ex,282,ex+40,258);g.stroke();
+  g.fillStyle=INK;g.beginPath();g.ellipse(ex,276,11,8,0,0,7);g.fill();
+  g.lineWidth=12;g.beginPath();g.moveTo(ex-44,222);g.quadraticCurveTo(ex,208,ex+44,226);g.stroke();
+  g.lineWidth=13;}
+ // peci hitam kampung
+ g.fillStyle='#1d1a24';g.strokeStyle=INK;g.lineWidth=15;
+ g.beginPath();g.moveTo(112,168);g.quadraticCurveTo(118,52,190,34);
+ g.lineTo(330,34);g.quadraticCurveTo(398,54,402,168);
+ g.quadraticCurveTo(256,204,112,168);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='rgba(255,255,255,0.22)';g.lineWidth=8;
+ g.beginPath();g.moveTo(150,150);g.quadraticCurveTo(256,178,364,150);g.stroke();
+});}
+function udinHeadTex(scream){return partTex(512,540,g=>{
+ g.lineJoin='round';g.lineCap='round';
+ g.fillStyle='#fffaf0';g.strokeStyle=INK;g.lineWidth=17;
+ g.beginPath();g.ellipse(256,300,182,188,0,0,7);g.fill();g.stroke();
+ // pipi
+ g.fillStyle='rgba(240,150,130,0.75)';
+ for(const sd of [-1,1]){g.beginPath();g.ellipse(256+sd*118,368,30,20,0,0,7);g.fill();}
+ // mata besar
+ for(const sd of [-1,1]){const ex=256+sd*68;
+  g.fillStyle='#ffffff';g.strokeStyle=INK;g.lineWidth=11;
+  g.beginPath();g.ellipse(ex,292,38,50,0,0,7);g.fill();g.stroke();
+  g.fillStyle=INK;g.beginPath();g.ellipse(ex+(scream?0:6),scream?278:300,15,19,0,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.ellipse(ex+5,scream?270:292,5,6,0,0,7);g.fill();
+  g.strokeStyle=INK;g.lineWidth=11;g.beginPath();
+  if(scream){g.moveTo(ex-38,222);g.lineTo(ex+38,240);}else{g.moveTo(ex-38,232);g.quadraticCurveTo(ex,218,ex+38,232);}
+  g.stroke();}
+ if(scream){ // mulut teriak bergigi persis sheet
+  g.fillStyle='#ffffff';g.strokeStyle=INK;g.lineWidth=12;
+  g.beginPath();g.roundRect(196,388,120,66,16);g.fill();g.stroke();
+  g.lineWidth=7;g.beginPath();g.moveTo(196,421);g.lineTo(316,421);
+  for(const dx of [226,256,286]){g.moveTo(dx,390);g.lineTo(dx,452);}g.stroke();
+ }else{g.strokeStyle=INK;g.lineWidth=13;g.beginPath();
+  g.arc(256,386,46,0.25,Math.PI-0.25);g.stroke();}
+ // topi merah biasa (bukan seragam): kubah + lidah depan
+ g.fillStyle='#d23c2a';g.strokeStyle=INK;g.lineWidth=15;
+ g.beginPath();g.ellipse(256,168,168,104,0,Math.PI,0);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='rgba(120,20,12,0.7)';g.lineWidth=8;
+ for(const dx of [-84,0,84]){g.beginPath();g.moveTo(256+dx,74+Math.abs(dx)*0.35);
+  g.quadraticCurveTo(256+dx*1.25,128,256+dx*1.5,166);g.stroke();}
+ g.fillStyle='#b02e20';g.strokeStyle=INK;g.lineWidth=13;
+ g.beginPath();g.ellipse(256,178,196,34,0,0,7);g.fill();g.stroke();
+ g.fillStyle='#fffaf0';g.beginPath();g.ellipse(256,62,24,24,0,0,7);g.fill();g.stroke();
+});}
+function torsoTex(kind){return partTex(448,512,g=>{
+ g.lineJoin='round';g.lineCap='round';
+ const shirt=kind==='brewok'?'#2e6b46':'#c23b2e';
+ const pants=kind==='brewok'?'#5a4632':'#2c4f8a';
+ // badan kemeja/kaos flat
+ g.fillStyle=shirt;g.strokeStyle=INK;g.lineWidth=16;
+ g.beginPath();g.moveTo(118,58);g.quadraticCurveTo(224,18,330,58);
+ g.quadraticCurveTo(372,220,356,372);g.lineTo(92,372);
+ g.quadraticCurveTo(76,220,118,58);g.closePath();g.fill();g.stroke();
+ if(kind==='brewok'){ // kerah kemeja + kancing
+  g.fillStyle='#24573a';g.beginPath();g.moveTo(176,44);g.lineTo(224,118);g.lineTo(272,44);
+  g.quadraticCurveTo(224,24,176,44);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#e8d9a8';for(let i=0;i<4;i++){g.beginPath();g.ellipse(224,168+i*56,10,10,0,0,7);g.fill();}
+  g.strokeStyle='rgba(0,0,0,0.35)';g.lineWidth=7;g.beginPath();g.moveTo(224,132);g.lineTo(224,368);g.stroke();
+ }else{ // kerah kaos + saku
+  g.strokeStyle=INK;g.lineWidth=12;g.beginPath();g.arc(224,52,52,0.3,Math.PI-0.3);g.stroke();
+  g.fillStyle='rgba(255,255,255,0.9)';g.strokeStyle=INK;g.lineWidth=9;
+  g.beginPath();g.roundRect(282,190,58,64,10);g.fill();g.stroke();
+  g.fillStyle='#ffd23e';g.beginPath();g.ellipse(311,222,15,15,0,0,7);g.fill();}
+ // celana / celana pendek
+ g.fillStyle=pants;g.strokeStyle=INK;g.lineWidth=16;
+ g.beginPath();g.moveTo(92,372);g.lineTo(356,372);g.lineTo(346,470);
+ g.lineTo(242,470);g.lineTo(224,414);g.lineTo(206,470);g.lineTo(102,470);
+ g.closePath();g.fill();g.stroke();
+ g.fillStyle='#3a2c1c';g.fillRect(92,362,264,22);
+ g.fillStyle='#e8c85a';g.strokeStyle=INK;g.lineWidth=7;
+ g.beginPath();g.roundRect(202,360,44,26,6);g.fill();g.stroke();
+});}
+function armTex(kind){return partTex(200,512,g=>{
+ g.lineJoin='round';g.lineCap='round';
+ // tangan stick hitam
+ g.strokeStyle=INK;g.lineWidth=27;g.beginPath();g.moveTo(100,96);g.lineTo(100,420);g.stroke();
+ // lengan baju
+ g.fillStyle=kind==='brewok'?'#2e6b46':'#c23b2e';g.strokeStyle=INK;g.lineWidth=14;
+ g.beginPath();g.moveTo(46,8);g.lineTo(154,8);g.lineTo(138,150);g.lineTo(62,150);
+ g.closePath();g.fill();g.stroke();
+ // tangan putih outline
+ g.fillStyle='#fffaf0';g.lineWidth=13;
+ g.beginPath();g.ellipse(100,452,42,46,0,0,7);g.fill();g.stroke();
+ g.lineWidth=7;g.beginPath();g.moveTo(78,436);g.quadraticCurveTo(100,452,122,436);g.stroke();
+});}
+function legTex(){return partTex(180,512,g=>{
+ g.lineJoin='round';g.lineCap='round';
+ g.strokeStyle=INK;g.lineWidth=27;g.beginPath();g.moveTo(90,6);g.lineTo(90,428);g.stroke();
+ // sandal cokelat
+ g.fillStyle='#8a5a33';g.strokeStyle=INK;g.lineWidth=13;
+ g.beginPath();g.ellipse(104,464,72,30,0,0,7);g.fill();g.stroke();
+ g.strokeStyle=INK;g.lineWidth=10;g.beginPath();
+ g.moveTo(62,452);g.quadraticCurveTo(96,424,128,450);g.stroke();
+});}
+function makeKampungChar(kind){ // kind: 'brewok' | 'udin' — rig 2D flat
  const g=new THREE.Group();const hp=new THREE.Group();hp.position.y=0.86;g.add(hp);
- const faceM=regMat(0xf7f1e3,{roughness:0.55}),inkM=regMat(0x1e1a17,{roughness:0.6});
- const beardM=regMat(0x8a5a30,{roughness:0.95}),beardD=regMat(0x6f4525,{roughness:0.95});
- if(kind==='brewok'){
-  // kemeja hijau daun polos + celana cokelat panjang (warga kampung)
-  M(new THREE.CylinderGeometry(0.19,0.24,0.4,12),regMat(0x5a4632),0,-0.12,0,hp);
-  const torso=M(new THREE.CapsuleGeometry(0.21,0.32,4,14),regMat(0x2e6b46,{roughness:0.85}),0,0.3,0,hp);
-  torso.scale.set(1.12,1,0.82);
-  M(new THREE.BoxGeometry(0.3,0.07,0.05),regMat(0x24573a),0,0.52,0.16,hp); // kerah kemeja
- }else{
-  // kaos merah polos + celana pendek biru
-  M(new THREE.CylinderGeometry(0.2,0.23,0.3,12),regMat(0x2c4f8a),0,-0.08,0,hp);
-  const torso=M(new THREE.CapsuleGeometry(0.2,0.3,4,14),regMat(0xc23b2e,{roughness:0.85}),0,0.3,0,hp);
-  torso.scale.set(1.1,1,0.82);
- }
- const hd=new THREE.Group();hd.position.y=0.78;hp.add(hd);
- const head=M(new THREE.SphereGeometry(0.26,22,16),faceM,0,0.14,0,hd);
- head.scale.set(1.18,0.98,0.92); // kepala oval lebar persis sheet
- if(kind==='brewok'){
-  // jenggot cokelat besar meruncing + kumis, wajah putih, mata sayu
-  const beard=M(new THREE.ConeGeometry(0.27,0.62,18),beardM,0,-0.16,0.1,hd);
-  beard.rotation.x=Math.PI;beard.scale.set(1.05,1,0.62);
-  for(let i=-2;i<=2;i++){const strand=M(new THREE.ConeGeometry(0.045,0.5,6),i%2?beardD:beardM,i*0.09,-0.18,0.24,hd);
-   strand.rotation.x=Math.PI;strand.scale.z=0.5;strand.castShadow=false;}
-  for(const sd of [-1,1]){
-   const mus=M(new THREE.CapsuleGeometry(0.035,0.11,4,8),beardD,sd*0.085,0.045,0.245,hd);
-   mus.rotation.z=Math.PI/2+sd*0.35;mus.castShadow=false;
-   const eye=M(new THREE.SphereGeometry(0.032,10,8),inkM,sd*0.11,0.2,0.225,hd);
-   eye.scale.set(1.5,0.45,0.5);eye.castShadow=false; // mata sayu setengah merem
-   const brow=M(new THREE.BoxGeometry(0.11,0.022,0.02),beardD,sd*0.11,0.27,0.235,hd);
-   brow.rotation.z=-sd*0.18;brow.castShadow=false;}
-  // peci hitam kampung biasa
-  const peci=M(new THREE.CylinderGeometry(0.21,0.23,0.16,16),inkM,0,0.42,0,hd);peci.scale.z=0.92;
- }else{
-  // wajah bulat putih, mata besar, rambut hitam + topi merah biasa
-  for(const sd of [-1,1]){
-   const ew=M(new THREE.SphereGeometry(0.055,12,10),regMat(0xffffff),sd*0.1,0.18,0.22,hd);
-   ew.scale.set(1,1.25,0.55);ew.castShadow=false;
-   const pup=M(new THREE.SphereGeometry(0.026,10,8),inkM,sd*0.1,0.19,0.26,hd);pup.castShadow=false;
-   const cheek=M(new THREE.SphereGeometry(0.04,8,6),regMat(0xf0b0a0),sd*0.19,0.03,0.19,hd);cheek.castShadow=false;}
-  const hair=M(new THREE.SphereGeometry(0.27,20,12,0,Math.PI*2,0,Math.PI*0.42),inkM,0,0.17,-0.01,hd);
-  hair.scale.set(1.16,0.95,0.92);
-  const cap=M(new THREE.SphereGeometry(0.24,18,10,0,Math.PI*2,0,Math.PI*0.5),regMat(0xd23c2a),0,0.3,0,hd);
-  cap.scale.set(1.12,0.8,0.95);
-  const brim=M(new THREE.CylinderGeometry(0.17,0.19,0.03,14),regMat(0xb02e20),0,0.31,0.27,hd);
-  brim.scale.set(1,1,0.75);
- }
- const mo=M(new THREE.TorusGeometry(0.05,0.014,6,12,Math.PI),inkM,0,kind==='brewok'?-0.02:0.0,0.24,hd);
- mo.rotation.z=Math.PI;mo.castShadow=false;
- const aL=new THREE.Group(),aR=new THREE.Group();
- aL.position.set(-0.24,0.5,0);aR.position.set(0.24,0.5,0);hp.add(aL,aR);
- for(const [arm,sd] of [[aL,-1],[aR,1]]){
-  M(new THREE.CapsuleGeometry(0.06,0.14,4,8),kind==='brewok'?regMat(0x2e6b46):regMat(0xc23b2e),sd*0.02,-0.1,0,arm); // lengan baju
-  M(new THREE.CapsuleGeometry(0.032,0.34,4,8),inkM,sd*0.04,-0.4,0,arm); // tangan stick hitam
-  M(new THREE.SphereGeometry(0.055,10,8),faceM,sd*0.05,-0.64,0,arm);}
+ // kaki stick di belakang torso
  const lL=new THREE.Group(),lR=new THREE.Group();
- lL.position.set(-0.1,-0.26,0);lR.position.set(0.1,-0.26,0);hp.add(lL,lR);
- for(const leg of [lL,lR]){
-  M(new THREE.CapsuleGeometry(0.034,0.44,4,8),inkM,0,-0.3,0,leg); // kaki stick hitam
-  M(new THREE.BoxGeometry(0.11,0.04,0.26),regMat(0x6b4a2a),0,-0.6,0.07,leg);} // sandal
+ lL.position.set(-0.14,-0.22,-0.03);lR.position.set(0.14,-0.22,-0.03);hp.add(lL,lR);
+ flatPlane(legTex(),0.3,0.68,true,lL);flatPlane(legTex(),0.3,0.68,true,lR);
+ // torso flat
+ flatPlane(torsoTex(kind),0.88,1.0,false,hp,0,0.14,0);
+ // tangan stick, pivot bahu
+ const aL=new THREE.Group(),aR=new THREE.Group();
+ aL.position.set(-0.4,0.56,0.02);aR.position.set(0.4,0.56,0.02);hp.add(aL,aR);
+ flatPlane(armTex(kind),0.34,0.92,true,aL);flatPlane(armTex(kind),0.34,0.92,true,aR);
+ // kepala flat besar persis sheet
+ const hd=new THREE.Group();hd.position.y=0.72;hp.add(hd);
+ const headNormal=kind==='brewok'?brewokHeadTex(false):udinHeadTex(false);
+ const headScream=kind==='brewok'?brewokHeadTex(true):udinHeadTex(true);
+ const headMesh=flatPlane(headNormal,kind==='brewok'?0.98:0.94,kind==='brewok'?1.15:0.99,false,hd,0,0.34,0.04);
+ const mo=new THREE.Object3D();hd.add(mo);
+ // bayangan kontak nempel tanah/dermaga
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(0.52,26),
+  new THREE.MeshBasicMaterial({color:0x101408,transparent:true,opacity:0.34,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,0.55,1);shadow.renderOrder=2;world.add(shadow);
  world.add(g);
- return {g,hp,hd,aL,aR,lL,lR,mo};}
+ return {g,hp,hd,aL,aR,lL,lR,mo,headMesh,headNormal,headScream,shadow};}
+// pose tangan 2D: pitch 3D lama diterjemahkan jadi angkat ke samping-atas di bidang gambar
+function poseArm2D(arm,arr,side){
+ const raise=clamp(-arr[0]/2.7,0,1);
+ let z=side*(0.22+raise*2.05);
+ if(Math.abs(arr[2])>0.7&&raise<0.3)z+=side*0.45; // tangan di pinggang / nunjuk
+ z+=clamp(arr[0],-0.6,0.6)*0.3*(1-raise);        // ayunan jalan
+ arm.rotation.set(0,0,z);}
+function place2D(c,x,y,z,t,scream,lean){
+ c.g.position.set(x,y,z);
+ c.g.rotation.set(0,Math.atan2(camera.position.x-x,camera.position.z-z),0); // billboard Y
+ c.hp.rotation.z=-lean*0.55;
+ c.headMesh.material.map=scream?c.headScream:c.headNormal;
+ const sy=y>-0.1?y+0.03:0.03;
+ c.shadow.position.set(x,sy,z);
+ const air=clamp(y-0.39,0,1.2);
+ c.shadow.material.opacity=0.34*(1-air*0.45);
+ const ss=1+air*0.25;c.shadow.scale.set(ss,0.55*ss,1);}
 char.visible=false; // Darto lama diganti design sheet
 const brewok=makeKampungChar('brewok');
 char=brewok.g;hips=brewok.hp;headG=brewok.hd;armL=brewok.aL;armR=brewok.aR;legL=brewok.lL;legR=brewok.lR;mouth=brewok.mo;
@@ -751,11 +859,10 @@ window.captureFrame=function(frame){const t=frame/FPS;
   aR=[-2.0,0,-0.85];aL=[-2.2+Math.sin(t*5.2)*0.28,0,0.65];
   headTilt=Math.sin(t*2.4)*0.09;lL=0.18;lR=-0.18;
  }
- char.position.set(px,py+bob,pz);char.rotation.y=face;char.rotation.x=lean;
- armL.rotation.set(aL[0],aL[1],aL[2]);armR.rotation.set(aR[0],aR[1],aR[2]);
- legL.rotation.x=lL;legR.rotation.x=lR;
- headG.rotation.set(headNod,headTilt,headTilt*0.6);
- mouth.scale.setScalar(t>17.7&&t<27.67?1.7:1);
+ place2D(brewok,px,py+bob,pz,t,t>17.7&&t<27.67,lean);
+ poseArm2D(armL,aL,-1);poseArm2D(armR,aR,1);
+ legL.rotation.z=lL*0.55;legR.rotation.z=lR*0.55;
+ headG.rotation.z=headTilt*0.8;headG.position.y=0.72-headNod*0.14;
 
 
  // --- Udin: murid yang nonton dari dermaga ---
@@ -776,10 +883,9 @@ window.captureFrame=function(frame){const t=frame/FPS;
    uaL=[-2.7+Math.sin(t*9)*0.4,0,0.7];uaR=[-2.7+Math.cos(t*9)*0.4,0,-0.7];uhead=Math.sin(t*4)*0.16;} // teriak panik
   else{ux=1.0;uz=5.9;ubob=Math.abs(Math.sin(t*5.4))*0.06;ulean=0.12;
    uaL=[-0.4,0,1.15];uaR=[-1.9,0,-0.35];uhead=Math.sin(t*3)*0.12;} // ketawa + nunjuk lele
-  udin.g.position.set(ux,uy+ubob,uz);udin.g.rotation.y=uface;udin.g.rotation.x=ulean;
-  udin.aL.rotation.set(uaL[0],uaL[1],uaL[2]);udin.aR.rotation.set(uaR[0],uaR[1],uaR[2]);
-  udin.lL.rotation.x=ulL;udin.lR.rotation.x=ulR;udin.hd.rotation.z=uhead;
-  udin.mo.scale.setScalar(t>21.9&&t<27.67?1.8:1);}
+  place2D(udin,ux,uy+ubob,uz,t,t>21.9&&t<27.67,ulean);
+  poseArm2D(udin.aL,uaL,-1);poseArm2D(udin.aR,uaR,1);
+  udin.lL.rotation.z=ulL*0.55;udin.lR.rotation.z=ulR*0.55;udin.hd.rotation.z=uhead;}
 
  // --- joran + pelampung ---
  const handPos=V3(px+Math.sin(face)*0.25,py+1.28,pz+Math.cos(face)*0.25);
